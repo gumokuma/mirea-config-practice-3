@@ -29,6 +29,19 @@ FORMATS = {
     "write": Format(WRITE, 6, (ADDRESS_BITS, OFFSET_BITS, ADDRESS_BITS)),
     "popcnt": Format(POPCNT, 4, (ADDRESS_BITS, ADDRESS_BITS)),
 }
+BY_OPCODE = {spec.opcode: spec for spec in FORMATS.values()}
+
+
+def encode(instruction):
+    """Упаковать поля от младших битов к старшим."""
+    opcode, *values = instruction
+    spec = BY_OPCODE[opcode]
+    word = opcode
+    shift = OPCODE_BITS
+    for value, width in zip(values, spec.widths):
+        word |= value << shift
+        shift += width
+    return word.to_bytes(spec.size, "little")
 
 
 def format_fields(instruction):

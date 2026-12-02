@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from assembler import parse_program
-from isa import format_fields
+from isa import encode, format_fields
 
 
 def assembler_arguments(parser):
@@ -16,12 +16,16 @@ def assembler_arguments(parser):
 
 
 def assemble(args):
-    """Прочитать команды и показать поля в режиме тестирования."""
+    """Собрать программу и показать поля и байты в режиме тестирования."""
     with args.source.open(encoding="utf-8-sig", newline="") as stream:
         program = parse_program(stream)
+    encoded = [encode(command) for command in program]
+    args.output.write_bytes(b"".join(encoded))
+    print(f"Ассемблировано команд: {len(program)}")
     if args.test:
-        for command in program:
-            print(format_fields(command))
+        for command, data in zip(program, encoded):
+            octets = ", ".join(f"0x{byte:02X}" for byte in data)
+            print(f"{format_fields(command)} | {octets}")
 
 
 def main():

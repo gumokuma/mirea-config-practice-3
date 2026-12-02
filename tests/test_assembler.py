@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from assembler import parse_program
-from isa import format_fields
+from isa import encode, format_fields
 
 
 class AssemblerTest(unittest.TestCase):
@@ -31,3 +31,16 @@ class AssemblerTest(unittest.TestCase):
             with self.subTest(line=line):
                 with self.assertRaisesRegex(ValueError, "строка 2"):
                     parse_program(StringIO("\n" + line))
+
+    def test_reference_bytes(self):
+        """Сравнить машинный код с байтами из методички."""
+        with (ROOT / "examples/spec.csv").open() as stream:
+            program = parse_program(stream)
+        expected = (
+            "3e 3a 6d 03 00 00",
+            "c4 1a af 69 10 00",
+            "5c 4e 5a 42 30 00",
+            "8b 14 34 01",
+        )
+        self.assertEqual([encode(command) for command in program],
+                         [bytes.fromhex(line) for line in expected])
