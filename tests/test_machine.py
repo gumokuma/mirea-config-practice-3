@@ -42,6 +42,18 @@ class MachineTest(unittest.TestCase):
         memory = run(assemble_example("popcnt.csv"))
         self.assertEqual(memory[620:623], [4, 0, 30])
 
+    def test_vectors(self):
+        """Проверить ожидаемые результаты всех трёх векторов."""
+        expected = {
+            "small": [0, 1, 1, 2, 1, 2, 2, 3, 1, 2],
+            "masks": [0, 1, 2, 3, 4, 5, 6, 7, 8, 10],
+            "mixed": [14, 15, 13, 17, 1, 30, 15, 13, 4, 29],
+        }
+        for name, result in expected.items():
+            with self.subTest(name=name):
+                memory = run(assemble_example(f"vector_{name}.csv"))
+                self.assertEqual(memory[720:730], result)
+
     def test_invalid_binary(self):
         """Отклонить неизвестную и оборванную команды."""
         for data in (b"\x00", b"\x1e\x00"):
