@@ -29,7 +29,8 @@ class MachineTest(unittest.TestCase):
         self.assertEqual(memory[610:613], [12, 34, 56])
         dump = StringIO()
         dump_memory(dump, memory, 610, 612)
-        self.assertEqual(dump.getvalue(), "address,value\n610,12\n611,34\n612,56\n")
+        expected = "address,value\n610,12\n611,34\n612,56\n"
+        self.assertEqual(dump.getvalue(), expected)
 
     def test_unified_memory(self):
         """Прочитать первый байт программы командой чтения данных."""
