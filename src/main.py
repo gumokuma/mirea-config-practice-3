@@ -1,11 +1,12 @@
-"""Ассемблер учебной виртуальной машины."""
+"""Ассемблер и интерпретатор учебной виртуальной машины."""
 
 import argparse
 import sys
 from pathlib import Path
 
-from assembler import parse_program
+from assembler import integer, parse_program
 from isa import encode, format_fields
+from machine import checked_address, dump_memory, run
 
 
 def assembler_arguments(parser):
@@ -28,12 +29,38 @@ def assemble(args):
             print(f"{format_fields(command)} | {octets}")
 
 
-def main():
-    """Запустить обработку исходной программы."""
+def interpret(args):
+    """Исполнить двоичную программу и записать дамп CSV."""
+    checked_address(args.start)
+    checked_address(args.end)
+    if args.start > args.end:
+        raise ValueError("начало диапазона больше конца")
+    memory = run(args.program.read_bytes())
+    with args.output.open("w", encoding="utf-8", newline="") as stream:
+        dump_memory(stream, memory, args.start, args.end)
+
+
+def build_parser():
+    """Настроить подкоманды ассемблера и интерпретатора."""
     parser = argparse.ArgumentParser(description=__doc__)
-    assembler_arguments(parser)
+    commands = parser.add_subparsers(dest="command", required=True)
+    assembler_arguments(commands.add_parser("assemble"))
+    interpreter = commands.add_parser("run")
+    interpreter.add_argument("program", type=Path)
+    interpreter.add_argument("output", type=Path)
+    interpreter.add_argument("start", type=integer)
+    interpreter.add_argument("end", type=integer)
+    return parser
+
+
+def main():
+    """Выполнить выбранную подкоманду и обработать возможные ошибки."""
+    args = build_parser().parse_args()
     try:
-        assemble(parser.parse_args())
+        if args.command == "assemble":
+            assemble(args)
+        else:
+            interpret(args)
     except (OSError, ValueError) as error:
         print(f"Ошибка: {error}", file=sys.stderr)
         return 1
