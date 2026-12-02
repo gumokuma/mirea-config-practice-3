@@ -1,0 +1,6 @@
+load,600,0x2d
+popcnt,620,600
+load,601,0
+popcnt,621,601
+load,602,0x3fffffff
+popcnt,622,602

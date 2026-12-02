@@ -2,7 +2,7 @@
 
 import csv
 
-from isa import BY_OPCODE, MEMORY_SIZE, OPCODE_BITS, LOAD, READ, WRITE
+from isa import BY_OPCODE, LOAD, MEMORY_SIZE, OPCODE_BITS, POPCNT, READ, WRITE
 
 OPCODE_MASK = (1 << OPCODE_BITS) - 1
 
@@ -45,6 +45,8 @@ def execute(memory, fields):
         offset, source = args
         target = checked_address(memory[base] + offset)
         memory[target] = memory[source]
+    elif opcode == POPCNT:
+        memory[base] = memory[args[0]].bit_count()
     else:
         raise ValueError(f"неподдерживаемая операция {opcode}")
 

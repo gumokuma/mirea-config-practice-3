@@ -37,6 +37,11 @@ class MachineTest(unittest.TestCase):
         program = b"".join(map(encode, parse_program(StringIO(source))))
         self.assertEqual(run(program)[600], program[0])
 
+    def test_popcnt(self):
+        """Проверить ноль, смешанные биты и все 30 установленных битов."""
+        memory = run(assemble_example("popcnt.csv"))
+        self.assertEqual(memory[620:623], [4, 0, 30])
+
     def test_invalid_binary(self):
         """Отклонить неизвестную и оборванную команды."""
         for data in (b"\x00", b"\x1e\x00"):
